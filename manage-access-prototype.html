@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prosperr.io – Manage Access Prototype</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: #F3F4F8; color: #111827; display: flex; height: 100vh; overflow: hidden; }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 240px; min-width: 240px; background: #1C1C2E; color: #C9CDD8;
+      display: flex; flex-direction: column; height: 100vh; overflow-y: auto;
+    }
+    .sidebar-logo {
+      padding: 20px 16px 16px; border-bottom: 1px solid #2E2E44;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .logo-badge {
+      background: #fff; border-radius: 8px; padding: 4px 8px;
+      font-size: 11px; font-weight: 700; color: #1C1C2E; letter-spacing: .5px;
+    }
+    .logo-x { font-size: 11px; color: #6B7280; }
+    .logo-brand { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: .5px; }
+    .sidebar-nav { flex: 1; padding: 12px 0; }
+    .nav-section-label {
+      padding: 16px 16px 6px; font-size: 10px; font-weight: 600;
+      letter-spacing: 1px; text-transform: uppercase; color: #4B5563;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 16px; font-size: 13px; cursor: pointer;
+      color: #9CA3AF; border-radius: 6px; margin: 1px 8px;
+      transition: background .15s, color .15s;
+    }
+    .nav-item:hover { background: #2A2A3E; color: #E5E7EB; }
+    .nav-item.active { background: #4F46E5; color: #fff; }
+    .nav-item svg { flex-shrink: 0; }
+    .nav-chevron { margin-left: auto; transition: transform .2s; }
+    .nav-sub { overflow: hidden; }
+    .nav-sub .nav-item { padding-left: 38px; font-size: 12.5px; }
+    .sidebar-collapse {
+      padding: 12px 16px; border-top: 1px solid #2E2E44;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; cursor: pointer; color: #6B7280;
+    }
+    .sidebar-collapse:hover { color: #9CA3AF; }
+
+    /* ── MAIN ── */
+    .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .topbar {
+      background: #fff; border-bottom: 1px solid #E5E7EB;
+      padding: 0 28px; height: 56px; display: flex; align-items: center;
+      justify-content: space-between; flex-shrink: 0;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-title { font-size: 15px; font-weight: 600; color: #111827; }
+    .demo-role-switch {
+      display: flex; align-items: center; gap: 8px;
+      background: #F3F4F8; border-radius: 20px; padding: 4px 12px;
+      font-size: 11px; color: #6B7280;
+    }
+    .role-btn {
+      padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 500;
+      cursor: pointer; border: none; background: transparent; color: #6B7280;
+      transition: all .15s;
+    }
+    .role-btn.active { background: #4F46E5; color: #fff; }
+    .avatar {
+      width: 34px; height: 34px; background: #4F46E5; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600; color: #fff;
+    }
+    .topbar-user { display: flex; align-items: center; gap: 8px; }
+    .topbar-user-name { font-size: 13px; font-weight: 500; }
+
+    /* ── PAGE CONTENT ── */
+    .page { flex: 1; overflow-y: auto; padding: 28px; }
+    .page-header { margin-bottom: 20px; }
+    .page-title { font-size: 20px; font-weight: 700; color: #111827; }
+
+    /* ── PRODUCT TABS ── */
+    .product-tabs {
+      display: flex; gap: 2px; background: #E5E7EB; border-radius: 10px;
+      padding: 3px; width: fit-content; margin-bottom: 24px;
+    }
+    .product-tab {
+      padding: 7px 20px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      cursor: pointer; color: #6B7280; transition: all .15s; border: none; background: none;
+    }
+    .product-tab.active { background: #fff; color: #4F46E5; box-shadow: 0 1px 3px rgba(0,0,0,.1); font-weight: 600; }
+    .product-tab:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── CARD ── */
+    .card { background: #fff; border-radius: 12px; border: 1px solid #E5E7EB; }
+
+    /* ── USER TABS (Active / Dismissed) ── */
+    .user-tabs { display: flex; gap: 6px; }
+    .user-tab {
+      padding: 8px 20px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      cursor: pointer; border: 1.5px solid transparent; background: transparent;
+      color: #6B7280; transition: all .15s;
+    }
+    .user-tab.active { background: #EEF2FF; border-color: #C7D2FE; color: #4F46E5; }
+
+    /* ── TOOLBAR ── */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 20px; border-bottom: 1px solid #F3F4F6;
+    }
+    .toolbar-left { display: flex; align-items: center; gap: 12px; }
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px;
+      padding: 7px 12px; width: 230px;
+    }
+    .search-box input {
+      border: none; background: transparent; font-size: 13px; color: #374151;
+      width: 100%; outline: none;
+    }
+    .search-box input::placeholder { color: #9CA3AF; }
+    .toolbar-actions { display: flex; align-items: center; gap: 10px; }
+    .action-btn {
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 7px; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; border: 1px solid #E5E7EB; background: #fff; color: #6B7280;
+      transition: all .15s;
+    }
+    .action-btn:hover { background: #F9FAFB; }
+    .action-btn.danger { color: #EF4444; border-color: #FCA5A5; }
+    .action-btn.danger:hover { background: #FFF5F5; }
+    .btn-primary {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 18px; background: #16A34A; color: #fff;
+      border: none; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background .15s;
+    }
+    .btn-primary:hover { background: #15803D; }
+
+    /* ── TABLE ── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #F9FAFB; }
+    thead th {
+      padding: 10px 16px; text-align: left; font-size: 11.5px; font-weight: 600;
+      color: #6B7280; text-transform: uppercase; letter-spacing: .5px;
+      border-bottom: 1px solid #E5E7EB; white-space: nowrap;
+    }
+    thead th:first-child { width: 40px; }
+    tbody tr { border-bottom: 1px solid #F3F4F6; transition: background .1s; }
+    tbody tr:hover { background: #FAFAFA; }
+    tbody tr.selected { background: #EEF2FF; }
+    tbody td { padding: 12px 16px; font-size: 13px; color: #374151; vertical-align: middle; }
+    .td-name { font-weight: 500; color: #4F46E5; cursor: pointer; }
+    .td-name:hover { text-decoration: underline; }
+    .td-email { color: #4F46E5; font-size: 12.5px; }
+    .td-dept { font-size: 12px; color: #6B7280; font-weight: 500; }
+
+    /* ── STATUS BADGE ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 20px; font-size: 11.5px; font-weight: 600;
+    }
+    .badge-active { background: #DCFCE7; color: #16A34A; }
+    .badge-inactive { background: #FEE2E2; color: #DC2626; }
+    .badge-read { background: #DBEAFE; color: #1D4ED8; }
+    .badge-write { background: #FEF9C3; color: #B45309; }
+    .badge-both { background: #EDE9FE; color: #7C3AED; }
+    .badge-none { background: #F3F4F6; color: #9CA3AF; }
+
+    /* ── MODULE ACCESS CHIPS ── */
+    .module-access { display: flex; gap: 4px; flex-wrap: wrap; }
+    .access-chip {
+      padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+      letter-spacing: .3px;
+    }
+    .chip-r { background: #DBEAFE; color: #1D4ED8; }
+    .chip-w { background: #FEF9C3; color: #92400E; }
+    .chip-off { background: #F3F4F6; color: #D1D5DB; text-decoration: line-through; }
+
+    /* ── ICON BTN ── */
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 6px; display: inline-flex;
+      align-items: center; justify-content: center; cursor: pointer;
+      border: 1px solid #E5E7EB; background: #fff; color: #6B7280;
+      transition: all .15s;
+    }
+    .icon-btn:hover { background: #F3F4F6; }
+    .icon-btn.danger:hover { background: #FFF5F5; color: #EF4444; border-color: #FECACA; }
+
+    /* ── PAGINATION ── */
+    .pagination {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 20px; border-top: 1px solid #F3F4F6;
+    }
+    .pagination-info { font-size: 12px; color: #6B7280; }
+    .pagination-controls { display: flex; align-items: center; gap: 4px; }
+    .page-num {
+      width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center;
+      justify-content: center; font-size: 12px; cursor: pointer; border: 1px solid transparent;
+    }
+    .page-num.active { background: #4F46E5; color: #fff; }
+    .page-num:hover:not(.active) { background: #F3F4F6; }
+    .per-page-select {
+      padding: 4px 8px; border: 1px solid #E5E7EB; border-radius: 6px;
+      font-size: 12px; color: #374151; background: #fff; cursor: pointer;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff; border-radius: 14px; width: 520px; max-width: 95vw;
+      max-height: 90vh; overflow-y: auto;
+      transform: translateY(16px); transition: transform .2s;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px 0;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; color: #111827; }
+    .modal-close {
+      width: 28px; height: 28px; border-radius: 6px; border: none; background: #F3F4F6;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: #6B7280; font-size: 16px; transition: background .15s;
+    }
+    .modal-close:hover { background: #E5E7EB; }
+    .modal-body { padding: 20px 24px; }
+    .form-row { margin-bottom: 16px; }
+    .form-label { font-size: 12.5px; font-weight: 600; color: #374151; margin-bottom: 6px; display: block; }
+    .form-input {
+      width: 100%; padding: 9px 12px; border: 1.5px solid #E5E7EB;
+      border-radius: 8px; font-size: 13px; color: #111827; outline: none;
+      transition: border-color .15s;
+    }
+    .form-input:focus { border-color: #4F46E5; }
+    .form-select {
+      width: 100%; padding: 9px 12px; border: 1.5px solid #E5E7EB;
+      border-radius: 8px; font-size: 13px; color: #111827; outline: none;
+      background: #fff; cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 12px center;
+      padding-right: 32px;
+    }
+    .form-select:focus { border-color: #4F46E5; }
+    .radio-group { display: flex; gap: 20px; align-items: center; }
+    .radio-label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+    .radio-label input[type="radio"] { accent-color: #4F46E5; width: 15px; height: 15px; }
+
+    /* Module access grid */
+    .module-grid { display: flex; flex-direction: column; gap: 12px; }
+    .module-row {
+      background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 10px;
+      padding: 12px 16px;
+    }
+    .module-name { font-size: 13px; font-weight: 600; color: #111827; margin-bottom: 8px; }
+    .module-sub { font-size: 11px; color: #9CA3AF; font-weight: 400; margin-left: 4px; }
+    .access-options { display: flex; gap: 10px; }
+    .access-option {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 12.5px; cursor: pointer;
+    }
+    .access-option input[type="checkbox"] { accent-color: #4F46E5; width: 14px; height: 14px; }
+
+    .btn-submit {
+      width: 100%; padding: 11px; background: #16A34A; color: #fff;
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background .15s; margin-top: 8px;
+    }
+    .btn-submit:hover { background: #15803D; }
+
+    /* Revoke modal */
+    .revoke-modules { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
+    .revoke-module-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; background: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px;
+    }
+    .revoke-module-info { display: flex; flex-direction: column; gap: 2px; }
+    .revoke-module-name { font-size: 13px; font-weight: 600; color: #111827; }
+    .revoke-access-tags { display: flex; gap: 4px; margin-top: 4px; }
+    .revoke-toggle { display: flex; gap: 6px; }
+    .toggle-chip {
+      padding: 3px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; border: 1.5px solid; transition: all .15s;
+    }
+    .toggle-chip.on-r { background: #DBEAFE; color: #1D4ED8; border-color: #93C5FD; }
+    .toggle-chip.on-w { background: #FEF9C3; color: #92400E; border-color: #FDE68A; }
+    .toggle-chip.off { background: #fff; color: #D1D5DB; border-color: #E5E7EB; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center; padding: 48px 24px; color: #9CA3AF;
+    }
+    .empty-state svg { margin-bottom: 12px; opacity: .4; }
+    .empty-state p { font-size: 14px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 28px; right: 28px; z-index: 200;
+      background: #111827; color: #fff; padding: 12px 20px; border-radius: 10px;
+      font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      transform: translateY(60px); opacity: 0; transition: all .3s;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { background: #16A34A; }
+    .toast.error { background: #DC2626; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+
+    /* Info banner */
+    .info-banner {
+      background: #EEF2FF; border: 1px solid #C7D2FE; border-radius: 10px;
+      padding: 12px 16px; margin-bottom: 20px; font-size: 12.5px; color: #4338CA;
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .info-banner svg { flex-shrink: 0; margin-top: 1px; }
+
+    .section-divider { height: 1px; background: #E5E7EB; margin: 20px 0; }
+    .form-section-title { font-size: 12px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; letter-spacing: .8px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="logo-badge">ACKO</span>
+      <span class="logo-x">✕</span>
+      <span class="logo-brand">PROSPERR.IO</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-item" onclick="noop()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      People
+    </div>
+
+    <div class="nav-section-label">FBP</div>
+    <div class="nav-item" onclick="noop()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Analytics
+    </div>
+    <div class="nav-item" onclick="noop()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Report
+    </div>
+    <div class="nav-item" onclick="noop()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M20 12h2M2 12h2M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41"/></svg>
+      Category Configuration
+    </div>
+
+    <div class="nav-section-label">REIMBURSEMENT</div>
+    <div class="nav-item" style="justify-content:space-between" onclick="toggleSub(this)">
+      <span style="display:flex;align-items:center;gap:10px;">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Workspace
+      </span>
+      <svg class="nav-chevron" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+    <div class="nav-sub" style="display:none">
+      <div class="nav-item" onclick="noop()">Workspace</div>
+      <div class="nav-item" onclick="noop()">Purpose</div>
+    </div>
+    <div class="nav-item" onclick="noop()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Report
+    </div>
+    <div class="nav-item" onclick="noop()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+      Payout Dashboard
+    </div>
+
+    <div class="nav-item active" id="nav-manage-access" onclick="noop()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Manage Access
+    </div>
+    <div class="nav-item" onclick="noop()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      HRMS Sync
+    </div>
+  </nav>
+  <div class="sidebar-collapse">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    Collapse
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-title">Manage Access</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <!-- Demo role switcher for prototype -->
+      <div style="display:flex;align-items:center;gap:6px;background:#F3F4F8;border-radius:20px;padding:4px 4px 4px 10px;">
+        <span style="font-size:10.5px;color:#9CA3AF;font-weight:500;white-space:nowrap;">Demo:</span>
+        <button class="role-btn active" id="roleOwner" onclick="setRole('owner')">Mrigang (Owner)</button>
+        <button class="role-btn" id="roleUserB" onclick="setRole('userB')">Akshay (MA Write)</button>
+        <button class="role-btn" id="roleFBP" onclick="setRole('fbp')">FBP Admin only</button>
+      </div>
+      <div class="topbar-user" id="topbarUser">
+        <div class="avatar" id="topbarAvatar">MS</div>
+        <span class="topbar-user-name" id="topbarName">Mrigang Singh</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="page-header">
+      <div class="page-title">Manage Access</div>
+    </div>
+
+    <!-- PRODUCT TABS -->
+    <div class="product-tabs" id="productTabs">
+      <button class="product-tab active" id="tabFBP" onclick="switchProduct('fbp')">FBP</button>
+      <button class="product-tab" id="tabReimb" onclick="switchProduct('reimb')">Reimbursement</button>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         FBP PANEL
+    ═══════════════════════════════════ -->
+    <div id="panelFBP">
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="user-tabs">
+              <button class="user-tab active" id="fbpActiveTab" onclick="switchFBPTab('active')">Active Users</button>
+              <button class="user-tab" id="fbpDismissedTab" onclick="switchFBPTab('dismissed')">Dismissed Users</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div id="fbpBulkActions" style="display:none;gap:10px;align-items:center;">
+              <button class="action-btn danger" onclick="showToast('Users deleted','error')">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                Delete
+              </button>
+              <button class="action-btn" onclick="showToast('Users deactivated','success')">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+                Deactivate
+              </button>
+            </div>
+            <button class="btn-primary" onclick="openModal('addFBPModal')">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              + Add User
+            </button>
+          </div>
+        </div>
+
+        <!-- Search row -->
+        <div style="padding:12px 20px;border-bottom:1px solid #F3F4F6;">
+          <div class="search-box" style="width:240px;">
+            <svg width="14" height="14" fill="none" stroke="#9CA3AF" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search User" oninput="filterFBP(this.value)" />
+          </div>
+        </div>
+
+        <!-- FBP Active Users Table -->
+        <div id="fbpActivePanel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="fbpSelectAll" onchange="toggleFBPAll(this)" style="accent-color:#4F46E5;width:14px;height:14px;" /></th>
+                  <th>Name</th>
+                  <th>Email Id</th>
+                  <th>Department</th>
+                  <th>Role</th>
+                  <th>Access From</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="fbpTableBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <div class="pagination-info" id="fbpPaginInfo">Showing 1 to 10 of 12</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="pagination-controls">
+                <div class="page-num active">1</div>
+                <div class="page-num" onclick="noop()">2</div>
+                <div class="page-num" onclick="noop()">›</div>
+              </div>
+              <select class="per-page-select"><option>10 / page</option><option>20 / page</option><option>50 / page</option></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- FBP Dismissed Users Table -->
+        <div id="fbpDismissedPanel" style="display:none;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" style="accent-color:#4F46E5;width:14px;height:14px;" /></th>
+                  <th>Name</th>
+                  <th>Email Id</th>
+                  <th>Department</th>
+                  <th>Role</th>
+                  <th>Access From</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="fbpDismissedBody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <div class="pagination-info">Showing 1 to 2 of 2</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div class="pagination-controls"><div class="page-num active">1</div></div>
+              <select class="per-page-select"><option>10 / page</option></select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         REIMBURSEMENT PANEL
+    ═══════════════════════════════════ -->
+    <div id="panelReimb" style="display:none;">
+      <div class="info-banner">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Module-wise access is granted per user. Each module can independently have <strong>Read</strong> and/or <strong>Write</strong> access. The Account Owner is auto-assigned full access by the system. Any user granted <strong>Manage Access – Write</strong> can edit or revoke access for others — including the Account Owner — but <strong>cannot modify their own access</strong>.</span>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="search-box">
+              <svg width="14" height="14" fill="none" stroke="#9CA3AF" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" placeholder="Search User" oninput="filterReimb(this.value)" />
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button class="btn-primary" onclick="openModal('addReimbModal')">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              + Grant Access
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;"></th>
+                <th>Name</th>
+                <th>Email Id</th>
+                <th>Dept</th>
+                <th style="min-width:120px;">Workspace <span style="font-size:9px;color:#9CA3AF;font-weight:400;">(incl. Purpose)</span></th>
+                <th style="min-width:100px;">Report</th>
+                <th style="min-width:120px;">Payout Dashboard</th>
+                <th style="min-width:110px;">Manage Access</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="reimbTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <div class="pagination-info" id="reimbPaginInfo">Showing 1 to 4 of 4</div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="pagination-controls"><div class="page-num active">1</div></div>
+            <select class="per-page-select"><option>10 / page</option><option>20 / page</option></select>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MODAL: Add FBP User
+═══════════════════════════════════ -->
+<div class="modal-overlay" id="addFBPModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Create access role for your colleague</span>
+      <button class="modal-close" onclick="closeModal('addFBPModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" type="text" placeholder="Full Name" id="fbpNewName" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="Email" id="fbpNewEmail" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Department</label>
+        <select class="form-select" id="fbpNewDept">
+          <option value="">Select department</option>
+          <option>TECH</option>
+          <option>MARKETING</option>
+          <option>FINANCE</option>
+          <option>HR</option>
+          <option>OPERATIONS</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Role Type</label>
+        <select class="form-select" id="fbpNewRole">
+          <option value="">Select role</option>
+          <option>ADMIN</option>
+          <option>HR</option>
+          <option>PAYROLL</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Want to give the user access right now?</label>
+        <div class="radio-group">
+          <label class="radio-label"><input type="radio" name="fbpAccess" value="yes" checked /> Yes</label>
+          <label class="radio-label"><input type="radio" name="fbpAccess" value="no" /> No</label>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="addFBPUser()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MODAL: Grant Reimbursement Access
+═══════════════════════════════════ -->
+<div class="modal-overlay" id="addReimbModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Grant Module Access</span>
+      <button class="modal-close" onclick="closeModal('addReimbModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label class="form-label">Full Name</label>
+        <input class="form-input" type="text" placeholder="Full Name" id="reimbNewName" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Email</label>
+        <input class="form-input" type="email" placeholder="Email" id="reimbNewEmail" />
+      </div>
+      <div class="form-row">
+        <label class="form-label">Department</label>
+        <select class="form-select" id="reimbNewDept">
+          <option value="">Select department</option>
+          <option>TECH</option>
+          <option>MARKETING</option>
+          <option>FINANCE</option>
+          <option>HR</option>
+          <option>OPERATIONS</option>
+        </select>
+      </div>
+      <div class="section-divider"></div>
+      <div class="form-section-title">Module Access</div>
+      <div class="module-grid">
+        <div class="module-row">
+          <div class="module-name">Workspace <span class="module-sub">includes Workspace & Purpose</span></div>
+          <div class="access-options">
+            <label class="access-option"><input type="checkbox" id="m-ws-r" /> Read</label>
+            <label class="access-option"><input type="checkbox" id="m-ws-w" /> Write</label>
+          </div>
+        </div>
+        <div class="module-row">
+          <div class="module-name">Report</div>
+          <div class="access-options">
+            <label class="access-option"><input type="checkbox" id="m-rp-r" /> Read</label>
+            <label class="access-option"><input type="checkbox" id="m-rp-w" /> Write</label>
+          </div>
+        </div>
+        <div class="module-row">
+          <div class="module-name">Payout Dashboard</div>
+          <div class="access-options">
+            <label class="access-option"><input type="checkbox" id="m-pd-r" /> Read</label>
+            <label class="access-option"><input type="checkbox" id="m-pd-w" /> Write</label>
+          </div>
+        </div>
+        <div class="module-row">
+          <div class="module-name">Manage Access</div>
+          <div class="access-options">
+            <label class="access-option"><input type="checkbox" id="m-ma-r" /> Read</label>
+            <label class="access-option"><input type="checkbox" id="m-ma-w" /> Write</label>
+          </div>
+        </div>
+      </div>
+      <button class="btn-submit" onclick="addReimbUser()" style="margin-top:16px;">Grant Access</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     MODAL: Edit / Revoke Reimb Access
+═══════════════════════════════════ -->
+<div class="modal-overlay" id="editReimbModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="editReimbTitle">Edit Module Access</span>
+      <button class="modal-close" onclick="closeModal('editReimbModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:12px;background:#F9FAFB;border-radius:8px;border:1px solid #E5E7EB;">
+        <div class="avatar" id="editReimbAvatar" style="width:36px;height:36px;font-size:12px;">MS</div>
+        <div>
+          <div style="font-size:13px;font-weight:600;" id="editReimbName">-</div>
+          <div style="font-size:11.5px;color:#6B7280;" id="editReimbEmail">-</div>
+        </div>
+      </div>
+      <div class="form-section-title">Module Access — toggle Read / Write per module</div>
+      <div class="revoke-modules" id="editModuleRows"></div>
+      <div style="display:flex;gap:10px;margin-top:16px;">
+        <button class="btn-submit" onclick="saveReimbAccess()" style="background:#4F46E5;">Save Changes</button>
+        <button class="btn-submit" onclick="revokeAllAccess()" style="background:#DC2626;">Revoke All Access</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const fbpUsers = [
+  { id:1, name:"Akshat pal",            email:"akshat.pal@prosperr.io",         dept:"TECH",      role:"HR",      from:"2026-01-19", status:"Active" },
+  { id:2, name:"Akshay Gupta",          email:"akshay.gupta+1@prosperr.io",     dept:"TECH",      role:"ADMIN",   from:"2026-01-29", status:"Active" },
+  { id:3, name:"Ankita",                email:"ankita.singh@prosperr.io",       dept:"TECH",      role:"ADMIN",   from:"2026-01-28", status:"Active" },
+  { id:4, name:"Ankur Payroll",         email:"ankur.payroll@prosperr.io",      dept:"TECH",      role:"HR",      from:"2026-01-19", status:"Active" },
+  { id:5, name:"Ankur Tyagi updated name", email:"ankur@prosperr.io",           dept:"TECH",      role:"ADMIN",   from:"2024-03-20", status:"Active" },
+  { id:6, name:"Aviral",               email:"aviral.tyagi@prosperr.io",       dept:"TECH",      role:"ADMIN",   from:"2025-07-22", status:"Active" },
+  { id:7, name:"Dev",                  email:"kumar@prosperr.io",              dept:"HR",        role:"ADMIN",   from:"2026-01-28", status:"Active" },
+  { id:8, name:"Dev not CEO",          email:"kumar+1@prosperr.io",            dept:"MARKETING", role:"ADMIN",   from:"2026-02-20", status:"Active" },
+  { id:9, name:"Mrigang Singh",        email:"mrigang@prosperr.io",            dept:"TECH",      role:"ADMIN",   from:"2024-01-15", status:"Active" },
+  { id:10,name:"Priya Sharma",         email:"priya.sharma@prosperr.io",       dept:"FINANCE",   role:"HR",      from:"2025-09-10", status:"Active" },
+  { id:11,name:"Rahul Verma",          email:"rahul.v@prosperr.io",            dept:"TECH",      role:"PAYROLL", from:"2025-11-05", status:"Active" },
+  { id:12,name:"Sneha Kulkarni",       email:"sneha.k@prosperr.io",            dept:"OPERATIONS",role:"HR",      from:"2026-02-14", status:"Active" },
+];
+
+const fbpDismissed = [
+  { id:101, name:"chandrapal", email:"chandrapal+4@prosperr.io", dept:"TECH", role:"ADMIN",   from:"2024-10-17", status:"Inactive" },
+  { id:102, name:"shubham soni",email:"shubham.soni@prosperr.io",dept:"TECH", role:"PAYROLL", from:"2025-06-10", status:"Inactive" },
+];
+
+// Modules: ws, rp, pd, ma
+const MODULES = [
+  { key:"ws", label:"Workspace",       sub:"incl. Purpose" },
+  { key:"rp", label:"Report",          sub:"" },
+  { key:"pd", label:"Payout Dashboard",sub:"" },
+  { key:"ma", label:"Manage Access",   sub:"" },
+];
+
+let reimbUsers = [
+  { id:1, name:"Mrigang Singh",   email:"mrigang@prosperr.io",       dept:"TECH",      owner:true,  access:{ ws:{r:true,w:true}, rp:{r:true,w:true}, pd:{r:true,w:true}, ma:{r:true,w:true} } },
+  { id:2, name:"Akshay Gupta",    email:"akshay.gupta+1@prosperr.io",dept:"TECH",      owner:false, access:{ ws:{r:true,w:true}, rp:{r:true,w:false}, pd:{r:false,w:false}, ma:{r:false,w:false} } },
+  { id:3, name:"Priya Sharma",    email:"priya.sharma@prosperr.io",  dept:"FINANCE",   owner:false, access:{ ws:{r:true,w:false}, rp:{r:true,w:false}, pd:{r:true,w:false}, ma:{r:false,w:false} } },
+  { id:4, name:"Rahul Verma",     email:"rahul.v@prosperr.io",       dept:"TECH",      owner:false, access:{ ws:{r:false,w:false}, rp:{r:true,w:true}, pd:{r:false,w:false}, ma:{r:false,w:false} } },
+];
+
+// State
+let currentRole    = 'owner'; // owner | fbp
+let currentProduct = 'fbp';
+let fbpCurrentTab  = 'active';
+let selectedFBP    = new Set();
+let editReimbId    = null;
+let fbpFilter      = '';
+let reimbFilter    = '';
+// The ID of whoever is currently "logged in" for the Reimb tab demo
+let CURRENT_USER_ID = 1; // defaults to Mrigang Singh (Account Owner)
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+
+function renderFBP() {
+  const data = fbpCurrentTab === 'active' ? fbpUsers : fbpDismissed;
+  const filtered = data.filter(u =>
+    u.name.toLowerCase().includes(fbpFilter) ||
+    u.email.toLowerCase().includes(fbpFilter)
+  );
+  const body = document.getElementById(fbpCurrentTab === 'active' ? 'fbpTableBody' : 'fbpDismissedBody');
+  body.innerHTML = filtered.map(u => `
+    <tr class="${selectedFBP.has(u.id) ? 'selected' : ''}" id="fbp-row-${u.id}">
+      <td><input type="checkbox" style="accent-color:#4F46E5;width:14px;height:14px;"
+        ${selectedFBP.has(u.id) ? 'checked' : ''}
+        onchange="toggleFBPRow(${u.id},this)" /></td>
+      <td class="td-name">${u.name}</td>
+      <td class="td-email">${u.email}</td>
+      <td class="td-dept">${u.dept}</td>
+      <td><span style="font-size:12px;font-weight:500;">${u.role}</span></td>
+      <td style="font-size:12.5px;color:#4F46E5;">${u.from}</td>
+      <td><span class="badge ${u.status==='Active'?'badge-active':'badge-inactive'}">${u.status}</span></td>
+      <td>
+        <button class="icon-btn" title="Edit" onclick="showToast('Edit coming soon')">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+      </td>
+    </tr>
+  `).join('');
+  const pi = document.getElementById('fbpPaginInfo');
+  if (pi) pi.textContent = `Showing 1 to ${filtered.length} of ${filtered.length}`;
+}
+
+function accessChips(acc) {
+  return MODULES.map(m => {
+    const a = acc[m.key];
+    const parts = [];
+    if (a.r) parts.push(`<span class="access-chip chip-r">R</span>`);
+    else      parts.push(`<span class="access-chip chip-off">R</span>`);
+    if (a.w) parts.push(`<span class="access-chip chip-w">W</span>`);
+    else      parts.push(`<span class="access-chip chip-off">W</span>`);
+    return `<div class="module-access">${parts.join('')}</div>`;
+  });
+}
+
+function renderReimb() {
+  const data = reimbUsers.filter(u =>
+    u.name.toLowerCase().includes(reimbFilter) ||
+    u.email.toLowerCase().includes(reimbFilter)
+  );
+  const chips = data.map(u => accessChips(u.access));
+  const body = document.getElementById('reimbTableBody');
+  body.innerHTML = data.map((u, i) => `
+    <tr>
+      <td style="text-align:center;">
+        ${u.owner ? `<span title="Account Owner" style="font-size:16px;">👑</span>` : ''}
+      </td>
+      <td>
+        <div style="font-size:13px;font-weight:600;color:#111827;">${u.name}</div>
+        ${u.owner ? `<span style="font-size:10px;background:#EEF2FF;color:#4F46E5;padding:1px 6px;border-radius:4px;font-weight:600;">Account Owner</span>` : ''}
+      </td>
+      <td style="font-size:12.5px;color:#6B7280;">${u.email}</td>
+      <td class="td-dept">${u.dept}</td>
+      <td>${chips[i][0]}</td>
+      <td>${chips[i][1]}</td>
+      <td>${chips[i][2]}</td>
+      <td>${chips[i][3]}</td>
+      <td>
+        ${u.id === CURRENT_USER_ID
+          ? `<span style="font-size:11px;background:#F3F4F6;color:#9CA3AF;padding:3px 9px;border-radius:12px;font-weight:600;white-space:nowrap;">You</span>`
+          : `<div style="display:flex;gap:6px;">
+              <button class="icon-btn" title="Edit Access" onclick="openEditReimb(${u.id})">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              </button>
+              <button class="icon-btn danger" title="Revoke All Access" onclick="confirmRevoke(${u.id})">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+              </button>
+            </div>`
+        }
+      </td>
+    </tr>
+  `).join('');
+  const pi = document.getElementById('reimbPaginInfo');
+  if (pi) pi.textContent = `Showing 1 to ${data.length} of ${data.length}`;
+}
+
+// ─── TABS / ROLE ──────────────────────────────────────────────────────────────
+
+function setRole(role) {
+  currentRole = role;
+  document.getElementById('roleOwner').classList.toggle('active', role === 'owner');
+  document.getElementById('roleUserB').classList.toggle('active', role === 'userB');
+  document.getElementById('roleFBP').classList.toggle('active', role === 'fbp');
+
+  const reimbTab = document.getElementById('tabReimb');
+  const isFBPOnly = role === 'fbp';
+  reimbTab.disabled = isFBPOnly;
+  reimbTab.title = isFBPOnly ? 'Only users with Reimbursement access can see this tab' : '';
+  if (isFBPOnly && currentProduct === 'reimb') switchProduct('fbp');
+
+  // Update who is "logged in" for the Reimb tab
+  if (role === 'owner') {
+    CURRENT_USER_ID = 1; // Mrigang Singh
+    document.getElementById('topbarAvatar').textContent = 'MS';
+    document.getElementById('topbarName').textContent = 'Mrigang Singh';
+    showToast('Viewing as Mrigang Singh (Account Owner)');
+  } else if (role === 'userB') {
+    CURRENT_USER_ID = 2; // Akshay Gupta — has MA Write, granted by Mrigang
+    document.getElementById('topbarAvatar').textContent = 'AG';
+    document.getElementById('topbarName').textContent = 'Akshay Gupta';
+    showToast('Viewing as Akshay Gupta — can revoke others incl. Account Owner, not self');
+  } else {
+    CURRENT_USER_ID = 9; // Mrigang's FBP-only entry
+    document.getElementById('topbarAvatar').textContent = 'MS';
+    document.getElementById('topbarName').textContent = 'Mrigang Singh';
+    showToast('Viewing as FBP Admin — no Reimbursement access');
+  }
+
+  if (currentProduct === 'reimb') renderReimb();
+}
+
+function switchProduct(prod) {
+  if (prod === 'reimb' && currentRole === 'fbp') {
+    showToast('Only Account Owners can access this tab', 'error');
+    return;
+  }
+  currentProduct = prod;
+  document.getElementById('tabFBP').classList.toggle('active', prod === 'fbp');
+  document.getElementById('tabReimb').classList.toggle('active', prod === 'reimb');
+  document.getElementById('panelFBP').style.display   = prod === 'fbp' ? '' : 'none';
+  document.getElementById('panelReimb').style.display = prod === 'reimb' ? '' : 'none';
+  if (prod === 'reimb') renderReimb();
+}
+
+function switchFBPTab(tab) {
+  fbpCurrentTab = tab;
+  document.getElementById('fbpActiveTab').classList.toggle('active', tab === 'active');
+  document.getElementById('fbpDismissedTab').classList.toggle('active', tab === 'dismissed');
+  document.getElementById('fbpActivePanel').style.display    = tab === 'active' ? '' : 'none';
+  document.getElementById('fbpDismissedPanel').style.display = tab === 'dismissed' ? '' : 'none';
+  renderFBP();
+}
+
+// ─── FBP ACTIONS ─────────────────────────────────────────────────────────────
+
+function toggleFBPAll(cb) {
+  const data = fbpCurrentTab === 'active' ? fbpUsers : fbpDismissed;
+  data.forEach(u => cb.checked ? selectedFBP.add(u.id) : selectedFBP.delete(u.id));
+  document.getElementById('fbpBulkActions').style.display = cb.checked ? 'flex' : 'none';
+  renderFBP();
+}
+
+function toggleFBPRow(id, cb) {
+  cb.checked ? selectedFBP.add(id) : selectedFBP.delete(id);
+  document.getElementById('fbpBulkActions').style.display = selectedFBP.size > 0 ? 'flex' : 'none';
+  document.getElementById('fbp-row-' + id).classList.toggle('selected', cb.checked);
+}
+
+function filterFBP(v) {
+  fbpFilter = v.toLowerCase();
+  renderFBP();
+}
+
+function addFBPUser() {
+  const name  = document.getElementById('fbpNewName').value.trim();
+  const email = document.getElementById('fbpNewEmail').value.trim();
+  const dept  = document.getElementById('fbpNewDept').value;
+  const role  = document.getElementById('fbpNewRole').value;
+  if (!name || !email || !dept || !role) { showToast('Please fill all fields', 'error'); return; }
+  const accessNow = document.querySelector('input[name="fbpAccess"]:checked').value === 'yes';
+  fbpUsers.push({
+    id: Date.now(), name, email, dept, role, from: new Date().toISOString().slice(0,10),
+    status: accessNow ? 'Active' : 'Inactive'
+  });
+  closeModal('addFBPModal');
+  renderFBP();
+  showToast(`${name} added successfully`, 'success');
+  document.getElementById('fbpNewName').value = '';
+  document.getElementById('fbpNewEmail').value = '';
+}
+
+// ─── REIMB ACTIONS ───────────────────────────────────────────────────────────
+
+function filterReimb(v) {
+  reimbFilter = v.toLowerCase();
+  renderReimb();
+}
+
+function addReimbUser() {
+  const name  = document.getElementById('reimbNewName').value.trim();
+  const email = document.getElementById('reimbNewEmail').value.trim();
+  const dept  = document.getElementById('reimbNewDept').value;
+  if (!name || !email || !dept) { showToast('Please fill all required fields', 'error'); return; }
+  const access = {
+    ws: { r: document.getElementById('m-ws-r').checked, w: document.getElementById('m-ws-w').checked },
+    rp: { r: document.getElementById('m-rp-r').checked, w: document.getElementById('m-rp-w').checked },
+    pd: { r: document.getElementById('m-pd-r').checked, w: document.getElementById('m-pd-w').checked },
+    ma: { r: document.getElementById('m-ma-r').checked, w: document.getElementById('m-ma-w').checked },
+  };
+  const hasAny = Object.values(access).some(a => a.r || a.w);
+  if (!hasAny) { showToast('Select at least one module access', 'error'); return; }
+  reimbUsers.push({ id: Date.now(), name, email, dept, owner: false, access });
+  closeModal('addReimbModal');
+  renderReimb();
+  showToast(`Access granted to ${name}`, 'success');
+  ['reimbNewName','reimbNewEmail'].forEach(id => document.getElementById(id).value = '');
+  ['m-ws-r','m-ws-w','m-rp-r','m-rp-w','m-pd-r','m-pd-w','m-ma-r','m-ma-w'].forEach(id => { document.getElementById(id).checked = false; });
+}
+
+function openEditReimb(id) {
+  // A user can never edit their own access
+  if (id === CURRENT_USER_ID) {
+    showToast('You cannot modify your own access', 'error');
+    return;
+  }
+  editReimbId = id;
+  const u = reimbUsers.find(x => x.id === id);
+  const ownerBadge = u.owner
+    ? `<span style="font-size:10px;background:#EEF2FF;color:#4F46E5;padding:2px 7px;border-radius:4px;font-weight:600;margin-left:6px;">Account Owner</span>`
+    : '';
+  document.getElementById('editReimbTitle').textContent = 'Edit Module Access';
+  document.getElementById('editReimbName').innerHTML    = u.name + ownerBadge;
+  document.getElementById('editReimbEmail').textContent = u.email;
+  document.getElementById('editReimbAvatar').textContent = u.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const rows = document.getElementById('editModuleRows');
+  rows.innerHTML = MODULES.map(m => {
+    const a = u.access[m.key];
+    return `
+      <div class="revoke-module-row">
+        <div class="revoke-module-info">
+          <div class="revoke-module-name">${m.label}${m.sub ? ` <span style="font-size:10px;color:#9CA3AF;">(${m.sub})</span>` : ''}</div>
+        </div>
+        <div class="revoke-toggle">
+          <span class="toggle-chip ${a.r ? 'on-r' : 'off'}" id="toggle-${m.key}-r" onclick="toggleChip('${m.key}','r')">Read</span>
+          <span class="toggle-chip ${a.w ? 'on-w' : 'off'}" id="toggle-${m.key}-w" onclick="toggleChip('${m.key}','w')">Write</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+  // Always show action buttons — any user with MA Write can edit/revoke anyone except themselves
+  document.querySelectorAll('#editReimbModal .btn-submit').forEach(b => b.style.display = '');
+  openModal('editReimbModal');
+}
+
+function toggleChip(mod, type) {
+  if (!editReimbId) return;
+  if (editReimbId === CURRENT_USER_ID) return; // can never edit self
+  const u = reimbUsers.find(x => x.id === editReimbId);
+  u.access[mod][type] = !u.access[mod][type];
+  const el = document.getElementById(`toggle-${mod}-${type}`);
+  if (u.access[mod][type]) {
+    el.className = `toggle-chip ${type === 'r' ? 'on-r' : 'on-w'}`;
+  } else {
+    el.className = 'toggle-chip off';
+  }
+}
+
+function saveReimbAccess() {
+  closeModal('editReimbModal');
+  renderReimb();
+  showToast('Access updated successfully', 'success');
+}
+
+function revokeAllAccess() {
+  const u = reimbUsers.find(x => x.id === editReimbId);
+  if (!u) return;
+  // Self-revocation is always blocked
+  if (editReimbId === CURRENT_USER_ID) { showToast('You cannot revoke your own access', 'error'); return; }
+  Object.keys(u.access).forEach(k => { u.access[k].r = false; u.access[k].w = false; });
+  closeModal('editReimbModal');
+  renderReimb();
+  showToast(`All access revoked for ${u.name}`, 'error');
+}
+
+function confirmRevoke(id) {
+  const u = reimbUsers.find(x => x.id === id);
+  if (!u) return;
+  // Users cannot revoke their own access (UI already hides the button, this is a safety net)
+  if (id === CURRENT_USER_ID) { showToast('You cannot revoke your own access', 'error'); return; }
+  if (confirm(`Revoke all module access for ${u.name}?`)) {
+    Object.keys(u.access).forEach(k => { u.access[k].r = false; u.access[k].w = false; });
+    renderReimb();
+    showToast(`All access revoked for ${u.name}`, 'error');
+  }
+}
+
+// ─── MODAL HELPERS ───────────────────────────────────────────────────────────
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+// Close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show${type ? ' '+type : ''}`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.className = 'toast'; }, 2800);
+}
+
+// ─── MISC ────────────────────────────────────────────────────────────────────
+
+function toggleSub(el) {
+  const sub = el.nextElementSibling;
+  const show = sub.style.display === 'none';
+  sub.style.display = show ? 'block' : 'none';
+  el.querySelector('.nav-chevron').style.transform = show ? 'rotate(180deg)' : '';
+}
+function noop() {}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+
+renderFBP();
+renderReimb();
+</script>
+</body>
+</html>
